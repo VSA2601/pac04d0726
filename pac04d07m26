@@ -1,0 +1,61 @@
+import sqlite3
+import pandas as pd
+# -----------------------------
+# 1. Create SQLite database
+# -----------------------------
+conn = sqlite3.connect("wildlife.db")
+cursor = conn.cursor()
+# Drop table if it already exists (for clean reruns)
+cursor.execute("DROP TABLE IF EXISTS animals")
+# Create animals table
+cursor.execute("""
+CREATE TABLE animals (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT,
+    species TEXT,
+    habitat TEXT,
+    age INTEGER
+)
+""")
+# -----------------------------
+# 2. Insert sample data
+# -----------------------------
+sample_data = [
+    ("Leo", "Lion", "Savannah", 8),
+    ("Ella", "Elephant", "Savannah", 25),
+    ("Manny", "Monkey", "Jungle", 5),
+    ("Polly", "Parrot", "Jungle", 2),
+    ("Sammy", "Snake", "Desert", 4),
+    ("Cathy", "Crocodile", "Swamp", 12),
+    ("Harry", "Hippo", "Swamp", 15),
+]
+cursor.executemany("INSERT INTO animals (name, species, habitat, age) VALUES (?, ?, ?, ?)", sample_data)
+conn.commit()
+# -----------------------------
+# 3. Load data into Pandas
+# -----------------------------
+df = pd.read_sql_query("SELECT * FROM animals", conn)
+print("=== All Records ===")
+print(df)
+# -----------------------------
+# 4. Analysis Tasks
+# -----------------------------
+# Unique species
+print("\n=== Unique Species ===")
+print(df['species'].unique())
+# Sort by age
+print("\n=== Sorted by Age ===")
+print(df.sort_values(by='age'))
+# Count species
+print("\n=== Species Count ===")
+print(df['species'].value_counts())
+# Average age
+print("\n=== Average Age ===")
+print(df['age'].mean())
+# Group by habitat with average age
+print("\n=== Average Age by Habitat ===")
+print(df.groupby('habitat')['age'].mean())
+# -----------------------------
+# Close connection
+# -----------------------------
+conn.close()
